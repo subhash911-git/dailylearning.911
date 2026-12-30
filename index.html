@@ -1,14 +1,258 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>JavaScript Learning</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rate Limiter Simulator</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #101827;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 450px;
+            background: #1e293b;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 15px;
+        }
+
+        p {
+            color: #94a3b8;
+            margin-bottom: 25px;
+        }
+
+        #counter {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        .progress {
+            height: 12px;
+            background: #334155;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        #progressBar {
+            height: 100%;
+            width: 0%;
+            background: #22c55e;
+            transition: width 0.3s;
+        }
+
+        button {
+            padding: 12px 20px;
+            margin: 10px 5px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #2563eb;
+            color: white;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button:disabled {
+            background: #64748b;
+            cursor: not-allowed;
+        }
+
+        #status {
+            margin-bottom: 15px;
+        }
+
+        #history {
+            list-style: none;
+            margin-top: 15px;
+            text-align: left;
+        }
+
+        #history li {
+            padding: 8px;
+            border-bottom: 1px solid #334155;
+        }
+    </style>
 </head>
+
 <body>
 
-    <h1>My First JavaScript</h1>
+    <div class="container">
+
+        <h1>Rate Limiter</h1>
+
+        <p>Maximum 5 requests every 10 seconds</p>
+
+        <h2 id="counter">0 / 5</h2>
+
+        <div class="progress">
+            <div id="progressBar"></div>
+        </div>
+
+        <h3 id="status">Ready</h3>
+
+        <button id="requestBtn">Send Request</button>
+
+        <button id="resetBtn">Reset</button>
+
+        <h3>Request History</h3>
+
+        <ul id="history"></ul>
+
+    </div>
 
     <script>
-        console.log("Hello World!");
+
+        // 1. Variables
+
+        const limit = 5;
+
+        let requests = 0;
+
+        let resetTimer = 10000;
+
+
+        // 2. Select HTML elements
+
+        const counter = document.getElementById("counter");
+
+        const status = document.getElementById("status");
+
+        const requestBtn = document.getElementById("requestBtn");
+
+        const resetBtn = document.getElementById("resetBtn");
+
+        const progressBar = document.getElementById("progressBar");
+
+        const history = document.getElementById("history");
+
+
+        // 3. Update the interface
+
+        function updateUI() {
+
+            counter.textContent = requests + " / " + limit;
+
+            progressBar.style.width =
+                (requests / limit) * 100 + "%";
+
+        }
+
+
+        // 4. Send request function
+
+        function sendRequest() {
+
+            // Check rate limit
+
+            if (requests < limit) {
+
+                requests++;
+
+                status.textContent = "Request Allowed";
+
+                status.style.color = "#22c55e";
+
+                // Add request to history
+
+                const item = document.createElement("li");
+
+                item.textContent = "Request " + requests + " - Allowed";
+
+                history.appendChild(item);
+
+                updateUI();
+
+                // Start reset timer only once
+
+                if (requests === 1) {
+
+                    resetTimer = setTimeout(function() {
+
+                        resetLimiter();
+
+                    }, 10000);
+
+                }
+
+                // Check if limit reached
+
+                if (requests === limit) {
+
+                    status.textContent = "Rate Limit Reached!";
+
+                    status.style.color = "#ef4444";
+
+                    requestBtn.disabled = true;
+
+                }
+
+            } else {
+
+                status.textContent = "Too Many Requests!";
+
+            }
+
+        }
+
+
+        // 5. Reset rate limiter
+
+        function resetLimiter() {
+
+            requests = 0;
+
+            clearTimeout(resetTimer);
+
+            resetTimer = null;
+
+            requestBtn.disabled = false;
+
+            status.textContent = "Limit Reset - Ready";
+
+            status.style.color = "#22c55e";
+
+            history.innerHTML = "";
+
+            updateUI();
+
+        }
+
+
+        // 6. Button events
+
+        requestBtn.addEventListener("click", sendRequest);
+
+        resetBtn.addEventListener("click", resetLimiter);
+
+
+        // Initial interface
+
+        updateUI();
+
     </script>
 
 </body>
